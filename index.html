@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Морф Квіз — ВНМУ Пирогова</title>
+<meta name="theme-color" content="#2E6F95">
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/tabler-icons/2.44.0/iconfont/tabler-icons.min.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div class="screen" id="screen-menu">
+  <div class="sky">
+    <div class="cloud c1"></div>
+    <div class="cloud c2"></div>
+
+    <svg viewBox="0 0 400 260" class="building" xmlns="http://www.w3.org/2000/svg">
+      <!-- земля -->
+      <rect x="0" y="230" width="400" height="30" fill="#8fbf6b"/>
+      <!-- ступени -->
+      <rect x="60" y="215" width="280" height="16" rx="2" fill="#d8cdb8"/>
+      <rect x="75" y="205" width="250" height="12" rx="2" fill="#e3d9c6"/>
+      <!-- основной корпус -->
+      <rect x="55" y="90" width="290" height="118" fill="#f5efe1"/>
+      <!-- крыша-фронтон -->
+      <polygon points="60,90 340,90 300,45 100,45" fill="#c0554a"/>
+      <polygon points="80,88 320,88 292,58 108,58" fill="#e9dcc4"/>
+      <!-- колонны -->
+      <g fill="#ffffff" stroke="#d8cdb8" stroke-width="2">
+        <rect x="72" y="95" width="16" height="112" rx="3"/>
+        <rect x="108" y="95" width="16" height="112" rx="3"/>
+        <rect x="144" y="95" width="16" height="112" rx="3"/>
+        <rect x="240" y="95" width="16" height="112" rx="3"/>
+        <rect x="276" y="95" width="16" height="112" rx="3"/>
+        <rect x="312" y="95" width="16" height="112" rx="3"/>
+      </g>
+      <!-- центральный вход -->
+      <rect x="182" y="140" width="36" height="67" rx="4" fill="#2E6F95"/>
+      <circle cx="212" cy="173" r="2.5" fill="#f5efe1"/>
+      <!-- окна -->
+      <g fill="#7fb3cf">
+        <rect x="90" y="115" width="14" height="18" rx="2"/>
+        <rect x="126" y="115" width="14" height="18" rx="2"/>
+        <rect x="258" y="115" width="14" height="18" rx="2"/>
+        <rect x="294" y="115" width="14" height="18" rx="2"/>
+        <rect x="90" y="150" width="14" height="18" rx="2"/>
+        <rect x="126" y="150" width="14" height="18" rx="2"/>
+        <rect x="258" y="150" width="14" height="18" rx="2"/>
+        <rect x="294" y="150" width="14" height="18" rx="2"/>
+      </g>
+      <!-- медицинский крест на фронтоне -->
+      <g transform="translate(200,66)">
+        <rect x="-10" y="-3" width="20" height="6" rx="1.5" fill="#c0554a"/>
+        <rect x="-3" y="-10" width="6" height="20" rx="1.5" fill="#c0554a"/>
+      </g>
+      <!-- забавный скелетик-талисман выглядывает из окна входа -->
+      <g transform="translate(200,150)">
+        <circle r="9" fill="#f5efe1" stroke="#c0554a" stroke-width="1.5"/>
+        <circle cx="-3" cy="-1" r="1.4" fill="#2E6F95"/>
+        <circle cx="3" cy="-1" r="1.4" fill="#2E6F95"/>
+        <path d="M -3 4 Q 0 6 3 4" stroke="#2E6F95" stroke-width="1.3" fill="none" stroke-linecap="round"/>
+      </g>
+    </svg>
+
+    <button class="btn-play-overlay" id="btn-play">
+      <i class="ti ti-player-play-filled" aria-hidden="true"></i>
+      Грати
+    </button>
+  </div>
+
+  <div class="menu-panel">
+    <p class="eyebrow">Гумористичний квіз</p>
+    <h1>Морф Квіз<span class="dot">.</span></h1>
+    <p class="subtitle">ВНМУ ім. М. І. Пирогова</p>
+
+    <div class="menu-actions">
+      <button class="btn-secondary" id="btn-rules">Правила</button>
+      <button class="btn-secondary" id="btn-about">Про гру</button>
+    </div>
+
+    <p class="footnote" id="question-count">Питань завантажено: 0</p>
+  </div>
+</div>
+
+<div class="screen hidden" id="screen-departments">
+  <div class="panel">
+    <p class="eyebrow">Крок 1 з 2</p>
+    <h2>Обери вікторину</h2>
+    <p class="subtitle-left">Один рівень — набір випадкових питань.</p>
+
+    <div class="dept-list">
+      <button class="dept-card dept-active" data-dept="medchem">
+        <span class="dept-icon"><i class="ti ti-dice-5" aria-hidden="true"></i></span>
+        <span class="dept-text">
+          <span class="dept-name">Рандом вікторина</span>
+          <span class="dept-status">Готово · питань: <span id="dept-count-medchem">0</span></span>
+        </span>
+      </button>
+    </div>
+
+    <button class="btn-secondary" id="back-from-departments">Назад</button>
+  </div>
+</div>
+
+<div class="screen hidden" id="screen-name">
+  <div class="panel">
+    <p class="eyebrow">Крок 2 з 2</p>
+    <h2>Як тебе звати?</h2>
+    <p class="subtitle-left">Ім'я з'явиться на дипломі в кінці вікторини.</p>
+
+    <input type="text" id="name-input" class="name-input" placeholder="Введи ім'я" maxlength="40" autocomplete="off">
+
+    <button class="btn-primary" id="btn-name-continue">Почати вікторину</button>
+    <button class="btn-secondary" id="back-from-name">Назад</button>
+  </div>
+</div>
+
+<div class="screen hidden" id="screen-rules">
+  <div class="panel">
+    <h2>Правила</h2>
+    <p>Обирай один із чотирьох варіантів відповіді. За кожну правильну відповідь — бал і жарт від автора питання. За неправильну — теж жарт, але з натяком, що варто вчити анатомію.</p>
+    <button class="btn-secondary" id="back-from-rules">Назад</button>
+  </div>
+</div>
+
+<div class="screen hidden" id="screen-about">
+  <div class="panel">
+    <h2>Про гру</h2>
+    <p>Гра створена студентами для студентів морф корпусу ВНМУ ім. Пирогова. Питання, фото та жарти додаються вручну — це наша власна колекція моментів з пар.</p>
+    <p>Гра не має на меті когось образити чи зачепити — зроблено виключно для наукової роботи та веселого настрою.</p>
+    <button class="btn-secondary" id="back-from-about">Назад</button>
+  </div>
+</div>
+
+<div class="screen hidden" id="screen-quiz">
+  <div class="panel quiz-panel">
+    <div class="quiz-top">
+      <span id="quiz-progress">Питання 1 з 1</span>
+      <span id="quiz-score">Бали: 0</span>
+    </div>
+    <div id="quiz-image-wrap" class="quiz-image-wrap">
+      <img id="quiz-image" alt="Питання" />
+    </div>
+    <p id="quiz-question" class="quiz-question"></p>
+    <div id="quiz-options" class="quiz-options"></div>
+    <p id="quiz-feedback" class="quiz-feedback"></p>
+    <button class="btn-secondary hidden" id="quiz-next">Далі</button>
+  </div>
+</div>
+
+<div class="screen hidden" id="screen-result">
+  <div class="panel">
+    <div class="diploma">
+      <div class="diploma-corner tl"></div>
+      <div class="diploma-corner tr"></div>
+      <div class="diploma-corner bl"></div>
+      <div class="diploma-corner br"></div>
+
+      <div class="diploma-crest">
+        <i class="ti ti-medal" aria-hidden="true"></i>
+      </div>
+
+      <p class="diploma-eyebrow">Сертифікат</p>
+      <h2 class="diploma-title">за проходження<br>ВНМУ ім. Пирогова</h2>
+
+      <p class="diploma-label">видано</p>
+      <p class="diploma-name" id="result-name">Ім'я</p>
+
+      <div class="diploma-divider"></div>
+
+      <p class="diploma-label">результат</p>
+      <p class="result-score" id="result-score"></p>
+      <p id="result-comment" class="result-comment"></p>
+      <p class="diploma-title-award" id="result-title"></p>
+    </div>
+
+    <button class="btn-primary" id="btn-restart">Ще раз</button>
+    <button class="btn-secondary" id="btn-menu">У меню</button>
+  </div>
+</div>
+
+<script src="questions.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
